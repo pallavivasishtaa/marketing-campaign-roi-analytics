@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marketing Campaign Performance & ROI Analysis</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --navy: #1E3A5F;
+      --navy-dark: #142842;
+      --teal: #0D9488;
+      --blue: #3B82F6;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --green: #10B981;
+      --bg: #F1F5F9;
+      --card: #FFFFFF;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy-dark), var(--navy));
+      color: #fff;
+      padding: 16px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.15);
+    }
+    header h1 { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.2px; }
+    header p { font-size: 0.82rem; color: #CBD5E1; margin-top: 2px; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab-btn {
+      background: rgba(255, 255, 255, 0.12);
+      color: #E2E8F0;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { background: rgba(255, 255, 255, 0.22); color: #fff; }
+    .tab-btn.active {
+      background: #fff;
+      color: var(--navy);
+      border-color: #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .slicers {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 28px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .slicer-group label {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 4px;
+      letter-spacing: 0.4px;
+    }
+    .slicer-group select, .slicer-group input {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      color: var(--text);
+      background: #F8FAFC;
+    }
+    .reset-btn {
+      padding: 8px 14px;
+      background: var(--navy);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reset-btn:hover { background: var(--navy-dark); }
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 28px 36px;
+    }
+    .page { display: none; }
+    .page.active { display: block; }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+      border-top: 4px solid var(--navy);
+    }
+    .kpi-card.teal { border-top-color: var(--teal); }
+    .kpi-card.blue { border-top-color: var(--blue); }
+    .kpi-card.amber { border-top-color: var(--amber); }
+    .kpi-card.red { border-top-color: var(--red); }
+    .kpi-card.green { border-top-color: var(--green); }
+    .kpi-label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 6px;
+    }
+    .kpi-sub {
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+    .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
+    }
+    .panel.full { grid-column: 1 / -1; }
+    .panel h3 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 12px;
+    }
+    .chart-box { position: relative; height: 310px; width: 100%; }
+    .table-wrap { overflow-x: auto; max-height: 360px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      white-space: nowrap;
+    }
+    th {
+      background: #F8FAFC;
+      color: var(--navy);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+    }
+    td.num, th.num { text-align: right; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+    .badge.pos { background: #D1FAE5; color: #065F46; }
+    .badge.neg { background: #FEE2E2; color: #991B1B; }
+    .funnel-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .funnel-label { width: 130px; font-size: 0.84rem; font-weight: 600; color: var(--navy); }
+    .funnel-bar-bg {
+      flex: 1;
+      background: #E2E8F0;
+      border-radius: 8px;
+      height: 32px;
+      overflow: hidden;
+    }
+    .funnel-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--navy), var(--teal));
+      color: #fff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding-left: 10px;
+      border-radius: 8px;
+    }
+    footer {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 12px 20px 24px;
+    }
+    @media (max-width: 960px) {
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .chart-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Marketing Campaign Performance &amp; ROI Analysis</h1>
+      <p>Interactive Analytics Companion &bull; Synthetic Dataset (120 Campaigns &bull; Jan&ndash;Dec 2025)</p>
+    </div>
+    <div class="tabs">
+      <button class="tab-btn active" data-page="page1">1. Executive Overview</button>
+      <button class="tab-btn" data-page="page2">2. Campaign Performance</button>
+      <button class="tab-btn" data-page="page3">3. Channel Performance</button>
+      <button class="tab-btn" data-page="page4">4. Customer Acquisition</button>
+      <button class="tab-btn" data-page="page5">5. ROI Analysis</button>
+    </div>
+  </header>
+
+  <section class="slicers">
+    <div class="slicer-group">
+      <label for="fStart">Start Date (From)</label>
+      <input type="date" id="fStart" />
+    </div>
+    <div class="slicer-group">
+      <label for="fEnd">Start Date (To)</label>
+      <input type="date" id="fEnd" />
+    </div>
+    <div class="slicer-group">
+      <label for="fChannel">Marketing Channel</label>
+      <select id="fChannel"><option value="ALL">All Channels</option></select>
+    </div>
+    <div class="slicer-group">
+      <label for="fType">Campaign Type</label>
+      <select id="fType"><option value="ALL">All Types</option></select>
+    </div>
+    <div class="slicer-group">
+      <label for="fCampaign">Campaign Name</label>
+      <select id="fCampaign"><option value="ALL">All Campaigns</option></select>
+    </div>
+    <div class="slicer-group">
+      <button class="reset-btn" id="resetBtn">Reset Filters</button>
+    </div>
+  </section>
+
+  <main>
+    <!-- PAGE 1: EXECUTIVE OVERVIEW -->
+    <section id="page1" class="page active">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Marketing Spend</div><div class="kpi-value" id="p1-spend">-</div><div class="kpi-sub" id="p1-budget-sub">-</div></div>
+        <div class="kpi-card teal"><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="p1-rev">-</div><div class="kpi-sub" id="p1-profit-sub">-</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">Total Conversions</div><div class="kpi-value" id="p1-conv">-</div><div class="kpi-sub" id="p1-cac-sub">-</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Overall ROMI</div><div class="kpi-value" id="p1-romi">-</div><div class="kpi-sub" id="p1-camp-sub">-</div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="panel"><h3>Monthly Revenue, Spend &amp; ROMI Trends</h3><div class="chart-box"><canvas id="c-monthly"></canvas></div></div>
+        <div class="panel"><h3>Revenue vs. Spend by Marketing Channel</h3><div class="chart-box"><canvas id="c-ch-rev"></canvas></div></div>
+      </div>
+      <div class="panel">
+        <h3>Campaign Performance Overview</h3>
+        <div class="table-wrap"><table id="t-overview"></table></div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: CAMPAIGN PERFORMANCE -->
+    <section id="page2" class="page">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Campaigns</div><div class="kpi-value" id="p2-count">-</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">Total Marketing Spend</div><div class="kpi-value" id="p2-spend">-</div></div>
+        <div class="kpi-card teal"><div class="kpi-label">Total Revenue</div><div class="kpi-value" id="p2-rev">-</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Net Profit</div><div class="kpi-value" id="p2-profit">-</div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="panel"><h3>Top 10 Best-Performing Campaigns (ROMI %)</h3><div class="chart-box"><canvas id="c-top10"></canvas></div></div>
+        <div class="panel"><h3>Bottom 10 Worst-Performing Campaigns (ROMI %)</h3><div class="chart-box"><canvas id="c-bot10"></canvas></div></div>
+        <div class="panel full"><h3>Top 15 Campaigns: Expenditure vs. Revenue</h3><div class="chart-box"><canvas id="c-camp-comp"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- PAGE 3: CHANNEL PERFORMANCE -->
+    <section id="page3" class="page">
+      <div class="kpi-grid">
+        <div class="kpi-card"><div class="kpi-label">Total Impressions</div><div class="kpi-value" id="p3-impr">-</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">Total Clicks</div><div class="kpi-value" id="p3-clicks">-</div></div>
+        <div class="kpi-card teal"><div class="kpi-label">Click-Through Rate (CTR)</div><div class="kpi-value" id="p3-ctr">-</div></div>
+        <div class="kpi-card green"><div class="kpi-label">Conversion Rate</div><div class="kpi-value" id="p3-cvr">-</div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="panel"><h3>Clicks &amp; Conversions by Channel</h3><div class="chart-box"><canvas id="c-ch-clicks"></canvas></div></div>
+        <div class="panel"><h3>CTR % vs. Conversion Rate % by Channel</h3><div class="chart-box"><canvas id="c-ch-rates"></canvas></div></div>
+      </div>
+      <div class="panel">
+        <h3>Channel Performance Scorecard</h3>
+        <div class="table-wrap"><table id="t-channel"></table></div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: CUSTOMER ACQUISITION -->
+    <section id="page4" class="page">
+      <div class="kpi-grid">
+        <div class="kpi-card amber"><div class="kpi-label">Customer Acquisition Cost (CAC)</div><div class="kpi-value" id="p4-cac">-</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">Total Leads Generated</div><div class="kpi-value" id="p4-leads">-</div></div>
+        <div class="kpi-card teal"><div class="kpi-label">Total Conversions</div><div class="kpi-value" id="p4-conv">-</div></div>
+        <div class="kpi-card"><div class="kpi-label">Cost Per Click (CPC)</div><div class="kpi-value" id="p4-cpc">-</div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="panel"><h3>Marketing Conversion Funnel</h3><div id="funnel-box" style="padding-top:12px;"></div></div>
+        <div class="panel"><h3>Monthly Customer Acquisition Cost (CAC) Trend</h3><div class="chart-box"><canvas id="c-cac-trend"></canvas></div></div>
+        <div class="panel full"><h3>CAC by Marketing Channel ($)</h3><div class="chart-box"><canvas id="c-ch-cac"></canvas></div></div>
+      </div>
+    </section>
+
+    <!-- PAGE 5: ROI ANALYSIS -->
+    <section id="page5" class="page">
+      <div class="kpi-grid">
+        <div class="kpi-card green"><div class="kpi-label">Overall ROMI</div><div class="kpi-value" id="p5-romi">-</div></div>
+        <div class="kpi-card blue"><div class="kpi-label">Budget Utilization %</div><div class="kpi-value" id="p5-util">-</div></div>
+        <div class="kpi-card teal"><div class="kpi-label">Profitable Campaigns (ROMI &ge; 0%)</div><div class="kpi-value" id="p5-prof">-</div></div>
+        <div class="kpi-card red"><div class="kpi-label">Loss-Making Campaigns (ROMI &lt; 0%)</div><div class="kpi-value" id="p5-loss">-</div></div>
+      </div>
+      <div class="chart-grid">
+        <div class="panel"><h3>Marketing Spend vs. Revenue by Campaign</h3><div class="chart-box"><canvas id="c-scatter"></canvas></div></div>
+        <div class="panel"><h3>Campaign Profitability Breakdown</h3><div class="chart-box"><canvas id="c-donut"></canvas></div></div>
+        <div class="panel full"><h3>Monthly ROMI % Return Trend</h3><div class="chart-box"><canvas id="c-romi-trend"></canvas></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Marketing Campaign Performance and ROI Analysis &bull; Synthetic Data Demonstration &bull; Python + SQLite + Power BI + DAX
+  </footer>
+
+  <script>
+    const RAW_DATA = [{"Campaign_ID": "CMP-2025-001", "Campaign_Name": "Jan Reach Boost - Email", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-01-13", "Campaign_End_Date": "2025-01-31", "Marketing_Budget": 8080.89, "Amount_Spent": 7880.99, "Impressions": 150764, "Clicks": 12668, "Leads_Generated": 3437, "Conversions": 1097, "Revenue_Generated": 115458.25, "Customer_Acquisition_Cost": 7.18, "Campaign_Duration_Days": 19, "Start_Month": "2025-01", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-002", "Campaign_Name": "Feb Feature Premiere - Social", "Campaign_Type": "Product Launch", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-02-10", "Campaign_End_Date": "2025-02-27", "Marketing_Budget": 18901.47, "Amount_Spent": 18150.75, "Impressions": 1926486, "Clicks": 43419, "Leads_Generated": 5329, "Conversions": 2025, "Revenue_Generated": 182463.4, "Customer_Acquisition_Cost": 8.96, "Campaign_Duration_Days": 18, "Start_Month": "2025-02", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-003", "Campaign_Name": "Mar Demo Request - Content", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-03-06", "Campaign_End_Date": "2025-03-28", "Marketing_Budget": 9943.75, "Amount_Spent": 8743.21, "Impressions": 474472, "Clicks": 18914, "Leads_Generated": 5844, "Conversions": 885, "Revenue_Generated": 128034.09, "Customer_Acquisition_Cost": 9.88, "Campaign_Duration_Days": 23, "Start_Month": "2025-03", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-004", "Campaign_Name": "Apr V2 Release - Content", "Campaign_Type": "Product Launch", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-04-11", "Campaign_End_Date": "2025-04-23", "Marketing_Budget": 9305.92, "Amount_Spent": 9199.21, "Impressions": 498484, "Clicks": 14215, "Leads_Generated": 3580, "Conversions": 802, "Revenue_Generated": 97126.26, "Customer_Acquisition_Cost": 11.47, "Campaign_Duration_Days": 13, "Start_Month": "2025-04", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-005", "Campaign_Name": "May Reach Boost - Influencer", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-05-14", "Campaign_End_Date": "2025-06-02", "Marketing_Budget": 8336.37, "Amount_Spent": 8065.84, "Impressions": 504003, "Clicks": 17466, "Leads_Generated": 3267, "Conversions": 480, "Revenue_Generated": 81553.62, "Customer_Acquisition_Cost": 16.8, "Campaign_Duration_Days": 20, "Start_Month": "2025-05", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-006", "Campaign_Name": "Jun Market Expansion - Display", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-06-16", "Campaign_End_Date": "2025-07-03", "Marketing_Budget": 7815.77, "Amount_Spent": 7589.88, "Impressions": 757339, "Clicks": 5755, "Leads_Generated": 464, "Conversions": 155, "Revenue_Generated": 19098.37, "Customer_Acquisition_Cost": 48.97, "Campaign_Duration_Days": 18, "Start_Month": "2025-06", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-007", "Campaign_Name": "Jul Re-engagement - Email", "Campaign_Type": "Retargeting", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-07-06", "Campaign_End_Date": "2025-07-30", "Marketing_Budget": 4825.0, "Amount_Spent": 4531.87, "Impressions": 89176, "Clicks": 4421, "Leads_Generated": 1150, "Conversions": 474, "Revenue_Generated": 66463.75, "Customer_Acquisition_Cost": 9.56, "Campaign_Duration_Days": 25, "Start_Month": "2025-07", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-008", "Campaign_Name": "Aug Webinar Funnel - Paid", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-08-11", "Campaign_End_Date": "2025-09-02", "Marketing_Budget": 14857.27, "Amount_Spent": 13914.99, "Impressions": 382260, "Clicks": 12562, "Leads_Generated": 2488, "Conversions": 749, "Revenue_Generated": 112988.8, "Customer_Acquisition_Cost": 18.58, "Campaign_Duration_Days": 23, "Start_Month": "2025-08", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-009", "Campaign_Name": "Sep Summer Flash - Content", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-09-01", "Campaign_End_Date": "2025-09-15", "Marketing_Budget": 3995.57, "Amount_Spent": 3431.35, "Impressions": 128126, "Clicks": 4515, "Leads_Generated": 1255, "Conversions": 304, "Revenue_Generated": 49085.86, "Customer_Acquisition_Cost": 11.29, "Campaign_Duration_Days": 15, "Start_Month": "2025-09", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-010", "Campaign_Name": "Oct Free Trial - Content", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-10-08", "Campaign_End_Date": "2025-11-02", "Marketing_Budget": 6149.09, "Amount_Spent": 4835.39, "Impressions": 155947, "Clicks": 5684, "Leads_Generated": 1504, "Conversions": 259, "Revenue_Generated": 38225.5, "Customer_Acquisition_Cost": 18.67, "Campaign_Duration_Days": 26, "Start_Month": "2025-10", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-011", "Campaign_Name": "Nov Re-engagement - Display", "Campaign_Type": "Retargeting", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-11-10", "Campaign_End_Date": "2025-12-03", "Marketing_Budget": 12038.5, "Amount_Spent": 10674.37, "Impressions": 1185985, "Clicks": 13096, "Leads_Generated": 1427, "Conversions": 107, "Revenue_Generated": 6097.48, "Customer_Acquisition_Cost": 99.76, "Campaign_Duration_Days": 24, "Start_Month": "2025-11", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-012", "Campaign_Name": "Dec Cart Recovery - Display", "Campaign_Type": "Retargeting", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-12-07", "Campaign_End_Date": "2026-01-03", "Marketing_Budget": 15683.29, "Amount_Spent": 13400.49, "Impressions": 2115165, "Clicks": 25868, "Leads_Generated": 3553, "Conversions": 824, "Revenue_Generated": 80501.26, "Customer_Acquisition_Cost": 16.26, "Campaign_Duration_Days": 28, "Start_Month": "2025-12", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-013", "Campaign_Name": "Jan Summer Flash - Email", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-01-09", "Campaign_End_Date": "2025-02-05", "Marketing_Budget": 5462.55, "Amount_Spent": 4570.31, "Impressions": 99045, "Clicks": 6752, "Leads_Generated": 1359, "Conversions": 757, "Revenue_Generated": 117850.94, "Customer_Acquisition_Cost": 6.04, "Campaign_Duration_Days": 28, "Start_Month": "2025-01", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-014", "Campaign_Name": "Feb Festive Mega - Paid", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-02-13", "Campaign_End_Date": "2025-03-03", "Marketing_Budget": 16036.94, "Amount_Spent": 15131.61, "Impressions": 509893, "Clicks": 17522, "Leads_Generated": 3430, "Conversions": 909, "Revenue_Generated": 144893.77, "Customer_Acquisition_Cost": 16.65, "Campaign_Duration_Days": 19, "Start_Month": "2025-02", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-015", "Campaign_Name": "Mar Visibility Drive - Social", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-03-13", "Campaign_End_Date": "2025-03-25", "Marketing_Budget": 6551.04, "Amount_Spent": 6187.72, "Impressions": 454981, "Clicks": 13980, "Leads_Generated": 2118, "Conversions": 452, "Revenue_Generated": 59787.5, "Customer_Acquisition_Cost": 13.69, "Campaign_Duration_Days": 13, "Start_Month": "2025-03", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-016", "Campaign_Name": "Apr Cart Recovery - Content", "Campaign_Type": "Retargeting", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-04-03", "Campaign_End_Date": "2025-05-01", "Marketing_Budget": 7599.58, "Amount_Spent": 7593.24, "Impressions": 243502, "Clicks": 7727, "Leads_Generated": 2076, "Conversions": 664, "Revenue_Generated": 101988.33, "Customer_Acquisition_Cost": 11.44, "Campaign_Duration_Days": 29, "Start_Month": "2025-04", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-017", "Campaign_Name": "May New Suite Launch - Display", "Campaign_Type": "Product Launch", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-05-16", "Campaign_End_Date": "2025-05-31", "Marketing_Budget": 8313.04, "Amount_Spent": 7696.11, "Impressions": 929104, "Clicks": 5735, "Leads_Generated": 838, "Conversions": 206, "Revenue_Generated": 18357.94, "Customer_Acquisition_Cost": 37.36, "Campaign_Duration_Days": 16, "Start_Month": "2025-05", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-018", "Campaign_Name": "Jun Market Expansion - Display", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-06-06", "Campaign_End_Date": "2025-06-18", "Marketing_Budget": 12230.76, "Amount_Spent": 10503.11, "Impressions": 1430099, "Clicks": 16898, "Leads_Generated": 2391, "Conversions": 272, "Revenue_Generated": 37955.09, "Customer_Acquisition_Cost": 38.61, "Campaign_Duration_Days": 13, "Start_Month": "2025-06", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-019", "Campaign_Name": "Jul Flagship Rollout - Paid", "Campaign_Type": "Product Launch", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-07-05", "Campaign_End_Date": "2025-07-15", "Marketing_Budget": 13092.32, "Amount_Spent": 11571.75, "Impressions": 427417, "Clicks": 23350, "Leads_Generated": 4317, "Conversions": 2169, "Revenue_Generated": 301690.08, "Customer_Acquisition_Cost": 5.34, "Campaign_Duration_Days": 11, "Start_Month": "2025-07", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-020", "Campaign_Name": "Aug Webinar Funnel - Social", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-08-18", "Campaign_End_Date": "2025-09-01", "Marketing_Budget": 19040.65, "Amount_Spent": 15729.29, "Impressions": 1057724, "Clicks": 23689, "Leads_Generated": 4720, "Conversions": 1344, "Revenue_Generated": 194730.33, "Customer_Acquisition_Cost": 11.7, "Campaign_Duration_Days": 15, "Start_Month": "2025-08", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-021", "Campaign_Name": "Sep Reach Boost - Content", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-09-05", "Campaign_End_Date": "2025-10-01", "Marketing_Budget": 7910.3, "Amount_Spent": 6869.78, "Impressions": 338682, "Clicks": 11933, "Leads_Generated": 3011, "Conversions": 413, "Revenue_Generated": 69581.05, "Customer_Acquisition_Cost": 16.63, "Campaign_Duration_Days": 27, "Start_Month": "2025-09", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-022", "Campaign_Name": "Oct Free Trial - Content", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-10-01", "Campaign_End_Date": "2025-10-28", "Marketing_Budget": 6935.31, "Amount_Spent": 5647.92, "Impressions": 286789, "Clicks": 7189, "Leads_Generated": 1618, "Conversions": 438, "Revenue_Generated": 78549.94, "Customer_Acquisition_Cost": 12.89, "Campaign_Duration_Days": 28, "Start_Month": "2025-10", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-023", "Campaign_Name": "Nov Year-End Clearance - Influencer", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-11-06", "Campaign_End_Date": "2025-11-21", "Marketing_Budget": 19021.95, "Amount_Spent": 20013.21, "Impressions": 1301452, "Clicks": 27172, "Leads_Generated": 3031, "Conversions": 867, "Revenue_Generated": 92651.09, "Customer_Acquisition_Cost": 23.08, "Campaign_Duration_Days": 16, "Start_Month": "2025-11", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-024", "Campaign_Name": "Dec Spring Sale - Display", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-12-19", "Campaign_End_Date": "2025-12-31", "Marketing_Budget": 12903.49, "Amount_Spent": 12573.08, "Impressions": 1643027, "Clicks": 12484, "Leads_Generated": 1802, "Conversions": 403, "Revenue_Generated": 51597.69, "Customer_Acquisition_Cost": 31.2, "Campaign_Duration_Days": 13, "Start_Month": "2025-12", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-025", "Campaign_Name": "Jan Reach Boost - Paid", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-01-09", "Campaign_End_Date": "2025-01-21", "Marketing_Budget": 20841.0, "Amount_Spent": 18576.04, "Impressions": 509301, "Clicks": 23265, "Leads_Generated": 5186, "Conversions": 1731, "Revenue_Generated": 239993.84, "Customer_Acquisition_Cost": 10.73, "Campaign_Duration_Days": 13, "Start_Month": "2025-01", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-026", "Campaign_Name": "Feb Market Expansion - Social", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-02-10", "Campaign_End_Date": "2025-02-20", "Marketing_Budget": 13327.97, "Amount_Spent": 12761.7, "Impressions": 897082, "Clicks": 15596, "Leads_Generated": 2213, "Conversions": 736, "Revenue_Generated": 97654.99, "Customer_Acquisition_Cost": 17.34, "Campaign_Duration_Days": 11, "Start_Month": "2025-02", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-027", "Campaign_Name": "Mar Re-engagement - Social", "Campaign_Type": "Retargeting", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-03-15", "Campaign_End_Date": "2025-04-09", "Marketing_Budget": 12010.72, "Amount_Spent": 12007.52, "Impressions": 791198, "Clicks": 13336, "Leads_Generated": 2440, "Conversions": 848, "Revenue_Generated": 87862.35, "Customer_Acquisition_Cost": 14.16, "Campaign_Duration_Days": 26, "Start_Month": "2025-03", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-028", "Campaign_Name": "Apr Brand Spotlight - Content", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-04-15", "Campaign_End_Date": "2025-05-06", "Marketing_Budget": 10875.78, "Amount_Spent": 10319.7, "Impressions": 416031, "Clicks": 12266, "Leads_Generated": 3185, "Conversions": 616, "Revenue_Generated": 110101.81, "Customer_Acquisition_Cost": 16.75, "Campaign_Duration_Days": 22, "Start_Month": "2025-04", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-029", "Campaign_Name": "May Warm Audience - Influencer", "Campaign_Type": "Retargeting", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-05-11", "Campaign_End_Date": "2025-05-25", "Marketing_Budget": 8458.28, "Amount_Spent": 8364.26, "Impressions": 649591, "Clicks": 13060, "Leads_Generated": 1532, "Conversions": 231, "Revenue_Generated": 16239.56, "Customer_Acquisition_Cost": 36.21, "Campaign_Duration_Days": 15, "Start_Month": "2025-05", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-030", "Campaign_Name": "Jun Feature Premiere - Display", "Campaign_Type": "Product Launch", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-06-07", "Campaign_End_Date": "2025-06-22", "Marketing_Budget": 6154.53, "Amount_Spent": 6387.61, "Impressions": 648900, "Clicks": 5371, "Leads_Generated": 496, "Conversions": 109, "Revenue_Generated": 8869.83, "Customer_Acquisition_Cost": 58.6, "Campaign_Duration_Days": 16, "Start_Month": "2025-06", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-031", "Campaign_Name": "Jul Re-engagement - Paid", "Campaign_Type": "Retargeting", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-07-04", "Campaign_End_Date": "2025-07-17", "Marketing_Budget": 6031.62, "Amount_Spent": 5703.02, "Impressions": 195345, "Clicks": 8404, "Leads_Generated": 1555, "Conversions": 721, "Revenue_Generated": 142397.86, "Customer_Acquisition_Cost": 7.91, "Campaign_Duration_Days": 14, "Start_Month": "2025-07", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-032", "Campaign_Name": "Aug Cart Recovery - Social", "Campaign_Type": "Retargeting", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-08-11", "Campaign_End_Date": "2025-08-21", "Marketing_Budget": 6825.45, "Amount_Spent": 6535.45, "Impressions": 506297, "Clicks": 12511, "Leads_Generated": 1772, "Conversions": 465, "Revenue_Generated": 53423.45, "Customer_Acquisition_Cost": 14.05, "Campaign_Duration_Days": 11, "Start_Month": "2025-08", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-033", "Campaign_Name": "Sep Reach Boost - Content", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-09-17", "Campaign_End_Date": "2025-09-28", "Marketing_Budget": 10584.4, "Amount_Spent": 8409.83, "Impressions": 446739, "Clicks": 10714, "Leads_Generated": 3408, "Conversions": 614, "Revenue_Generated": 115593.79, "Customer_Acquisition_Cost": 13.7, "Campaign_Duration_Days": 12, "Start_Month": "2025-09", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-034", "Campaign_Name": "Oct Festive Mega - Content", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-10-12", "Campaign_End_Date": "2025-11-05", "Marketing_Budget": 11201.38, "Amount_Spent": 11180.31, "Impressions": 373018, "Clicks": 12206, "Leads_Generated": 3320, "Conversions": 855, "Revenue_Generated": 123408.94, "Customer_Acquisition_Cost": 13.08, "Campaign_Duration_Days": 25, "Start_Month": "2025-10", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-035", "Campaign_Name": "Nov Demo Request - Display", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-11-14", "Campaign_End_Date": "2025-12-06", "Marketing_Budget": 9455.41, "Amount_Spent": 7745.26, "Impressions": 956163, "Clicks": 8926, "Leads_Generated": 880, "Conversions": 226, "Revenue_Generated": 23462.31, "Customer_Acquisition_Cost": 34.27, "Campaign_Duration_Days": 23, "Start_Month": "2025-11", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-036", "Campaign_Name": "Dec Cart Recovery - Email", "Campaign_Type": "Retargeting", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-12-09", "Campaign_End_Date": "2025-12-26", "Marketing_Budget": 8696.66, "Amount_Spent": 7506.31, "Impressions": 220583, "Clicks": 18011, "Leads_Generated": 4281, "Conversions": 1765, "Revenue_Generated": 243278.39, "Customer_Acquisition_Cost": 4.25, "Campaign_Duration_Days": 18, "Start_Month": "2025-12", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-037", "Campaign_Name": "Jan Warm Audience - Paid", "Campaign_Type": "Retargeting", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-01-10", "Campaign_End_Date": "2025-02-01", "Marketing_Budget": 18870.27, "Amount_Spent": 17533.54, "Impressions": 585489, "Clicks": 23460, "Leads_Generated": 5415, "Conversions": 1636, "Revenue_Generated": 293628.97, "Customer_Acquisition_Cost": 10.72, "Campaign_Duration_Days": 23, "Start_Month": "2025-01", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-038", "Campaign_Name": "Feb Free Trial - Social", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-02-18", "Campaign_End_Date": "2025-03-02", "Marketing_Budget": 14215.7, "Amount_Spent": 11466.76, "Impressions": 1161420, "Clicks": 19090, "Leads_Generated": 3696, "Conversions": 651, "Revenue_Generated": 105273.48, "Customer_Acquisition_Cost": 17.61, "Campaign_Duration_Days": 13, "Start_Month": "2025-02", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-039", "Campaign_Name": "Mar Year-End Clearance - Social", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-03-08", "Campaign_End_Date": "2025-03-29", "Marketing_Budget": 16739.36, "Amount_Spent": 16783.42, "Impressions": 1884801, "Clicks": 36391, "Leads_Generated": 5786, "Conversions": 1195, "Revenue_Generated": 160480.44, "Customer_Acquisition_Cost": 14.04, "Campaign_Duration_Days": 22, "Start_Month": "2025-03", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-040", "Campaign_Name": "Apr Brand Spotlight - Content", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-04-03", "Campaign_End_Date": "2025-04-23", "Marketing_Budget": 8365.66, "Amount_Spent": 7616.73, "Impressions": 328021, "Clicks": 12228, "Leads_Generated": 3814, "Conversions": 560, "Revenue_Generated": 87340.65, "Customer_Acquisition_Cost": 13.6, "Campaign_Duration_Days": 21, "Start_Month": "2025-04", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-041", "Campaign_Name": "May Reach Boost - Influencer", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-05-17", "Campaign_End_Date": "2025-05-29", "Marketing_Budget": 6963.79, "Amount_Spent": 5602.78, "Impressions": 399560, "Clicks": 10537, "Leads_Generated": 2057, "Conversions": 380, "Revenue_Generated": 47510.41, "Customer_Acquisition_Cost": 14.74, "Campaign_Duration_Days": 13, "Start_Month": "2025-05", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-042", "Campaign_Name": "Jun Win-Back Offer - Email", "Campaign_Type": "Retargeting", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-06-16", "Campaign_End_Date": "2025-07-10", "Marketing_Budget": 4258.48, "Amount_Spent": 3755.87, "Impressions": 81778, "Clicks": 4196, "Leads_Generated": 830, "Conversions": 577, "Revenue_Generated": 75028.65, "Customer_Acquisition_Cost": 6.51, "Campaign_Duration_Days": 25, "Start_Month": "2025-06", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-043", "Campaign_Name": "Jul Visibility Drive - Paid", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-07-03", "Campaign_End_Date": "2025-07-26", "Marketing_Budget": 13066.14, "Amount_Spent": 13616.48, "Impressions": 490812, "Clicks": 22294, "Leads_Generated": 4267, "Conversions": 1684, "Revenue_Generated": 306110.82, "Customer_Acquisition_Cost": 8.09, "Campaign_Duration_Days": 24, "Start_Month": "2025-07", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-044", "Campaign_Name": "Aug Spring Sale - Social", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-08-09", "Campaign_End_Date": "2025-08-21", "Marketing_Budget": 17758.01, "Amount_Spent": 17018.93, "Impressions": 1209979, "Clicks": 30250, "Leads_Generated": 5100, "Conversions": 919, "Revenue_Generated": 111516.46, "Customer_Acquisition_Cost": 18.52, "Campaign_Duration_Days": 13, "Start_Month": "2025-08", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-045", "Campaign_Name": "Sep New Suite Launch - Content", "Campaign_Type": "Product Launch", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-09-09", "Campaign_End_Date": "2025-09-24", "Marketing_Budget": 7397.66, "Amount_Spent": 6686.36, "Impressions": 251061, "Clicks": 10135, "Leads_Generated": 3136, "Conversions": 445, "Revenue_Generated": 84437.84, "Customer_Acquisition_Cost": 15.03, "Campaign_Duration_Days": 16, "Start_Month": "2025-09", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-046", "Campaign_Name": "Oct Market Expansion - Content", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-10-14", "Campaign_End_Date": "2025-10-29", "Marketing_Budget": 13267.03, "Amount_Spent": 10743.61, "Impressions": 590658, "Clicks": 20858, "Leads_Generated": 6070, "Conversions": 720, "Revenue_Generated": 130498.44, "Customer_Acquisition_Cost": 14.92, "Campaign_Duration_Days": 16, "Start_Month": "2025-10", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-047", "Campaign_Name": "Nov Demo Request - Display", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-11-05", "Campaign_End_Date": "2025-11-19", "Marketing_Budget": 7680.94, "Amount_Spent": 7661.7, "Impressions": 795854, "Clicks": 10573, "Leads_Generated": 1401, "Conversions": 69, "Revenue_Generated": 3603.83, "Customer_Acquisition_Cost": 111.04, "Campaign_Duration_Days": 15, "Start_Month": "2025-11", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-048", "Campaign_Name": "Dec Spring Sale - Display", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-12-16", "Campaign_End_Date": "2026-01-06", "Marketing_Budget": 17146.3, "Amount_Spent": 14519.4, "Impressions": 2170049, "Clicks": 14014, "Leads_Generated": 2019, "Conversions": 512, "Revenue_Generated": 66655.77, "Customer_Acquisition_Cost": 28.36, "Campaign_Duration_Days": 22, "Start_Month": "2025-12", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-049", "Campaign_Name": "Jan Summer Flash - Paid", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-01-16", "Campaign_End_Date": "2025-02-10", "Marketing_Budget": 6642.42, "Amount_Spent": 5556.38, "Impressions": 134735, "Clicks": 6215, "Leads_Generated": 1442, "Conversions": 487, "Revenue_Generated": 95020.08, "Customer_Acquisition_Cost": 11.41, "Campaign_Duration_Days": 26, "Start_Month": "2025-01", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-050", "Campaign_Name": "Feb Market Expansion - Paid", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-02-16", "Campaign_End_Date": "2025-03-11", "Marketing_Budget": 9088.66, "Amount_Spent": 7778.19, "Impressions": 270512, "Clicks": 16081, "Leads_Generated": 3494, "Conversions": 675, "Revenue_Generated": 115850.86, "Customer_Acquisition_Cost": 11.52, "Campaign_Duration_Days": 24, "Start_Month": "2025-02", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-051", "Campaign_Name": "Mar Re-engagement - Social", "Campaign_Type": "Retargeting", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-03-05", "Campaign_End_Date": "2025-03-31", "Marketing_Budget": 15643.67, "Amount_Spent": 12960.4, "Impressions": 901863, "Clicks": 16342, "Leads_Generated": 3236, "Conversions": 844, "Revenue_Generated": 124681.15, "Customer_Acquisition_Cost": 15.36, "Campaign_Duration_Days": 27, "Start_Month": "2025-03", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-052", "Campaign_Name": "Apr V2 Release - Content", "Campaign_Type": "Product Launch", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-04-17", "Campaign_End_Date": "2025-05-07", "Marketing_Budget": 4733.61, "Amount_Spent": 4946.09, "Impressions": 185644, "Clicks": 6230, "Leads_Generated": 1856, "Conversions": 391, "Revenue_Generated": 72315.66, "Customer_Acquisition_Cost": 12.65, "Campaign_Duration_Days": 21, "Start_Month": "2025-04", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-053", "Campaign_Name": "May Summer Flash - Influencer", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-05-09", "Campaign_End_Date": "2025-05-28", "Marketing_Budget": 10550.43, "Amount_Spent": 9630.09, "Impressions": 479277, "Clicks": 9912, "Leads_Generated": 1394, "Conversions": 338, "Revenue_Generated": 45126.82, "Customer_Acquisition_Cost": 28.49, "Campaign_Duration_Days": 20, "Start_Month": "2025-05", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-054", "Campaign_Name": "Jun Win-Back Offer - Email", "Campaign_Type": "Retargeting", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-06-08", "Campaign_End_Date": "2025-06-30", "Marketing_Budget": 5176.77, "Amount_Spent": 4630.41, "Impressions": 95440, "Clicks": 6541, "Leads_Generated": 1577, "Conversions": 517, "Revenue_Generated": 66420.03, "Customer_Acquisition_Cost": 8.96, "Campaign_Duration_Days": 23, "Start_Month": "2025-06", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-055", "Campaign_Name": "Jul Demo Request - Email", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-07-03", "Campaign_End_Date": "2025-07-17", "Marketing_Budget": 5474.46, "Amount_Spent": 5137.32, "Impressions": 135749, "Clicks": 9627, "Leads_Generated": 2487, "Conversions": 793, "Revenue_Generated": 125289.7, "Customer_Acquisition_Cost": 6.48, "Campaign_Duration_Days": 15, "Start_Month": "2025-07", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-056", "Campaign_Name": "Aug Spring Sale - Paid", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-08-04", "Campaign_End_Date": "2025-08-22", "Marketing_Budget": 16016.2, "Amount_Spent": 14110.02, "Impressions": 440646, "Clicks": 23190, "Leads_Generated": 5740, "Conversions": 2121, "Revenue_Generated": 340130.54, "Customer_Acquisition_Cost": 6.65, "Campaign_Duration_Days": 19, "Start_Month": "2025-08", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-057", "Campaign_Name": "Sep New Suite Launch - Content", "Campaign_Type": "Product Launch", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-09-06", "Campaign_End_Date": "2025-10-01", "Marketing_Budget": 6172.83, "Amount_Spent": 6262.13, "Impressions": 265223, "Clicks": 6449, "Leads_Generated": 1355, "Conversions": 448, "Revenue_Generated": 49156.03, "Customer_Acquisition_Cost": 13.98, "Campaign_Duration_Days": 26, "Start_Month": "2025-09", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-058", "Campaign_Name": "Oct Festive Mega - Content", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-10-11", "Campaign_End_Date": "2025-10-27", "Marketing_Budget": 6213.07, "Amount_Spent": 5392.26, "Impressions": 261888, "Clicks": 5838, "Leads_Generated": 1844, "Conversions": 409, "Revenue_Generated": 55886.67, "Customer_Acquisition_Cost": 13.18, "Campaign_Duration_Days": 17, "Start_Month": "2025-10", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-059", "Campaign_Name": "Nov Flagship Rollout - Display", "Campaign_Type": "Product Launch", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-11-05", "Campaign_End_Date": "2025-11-26", "Marketing_Budget": 7345.29, "Amount_Spent": 6479.85, "Impressions": 1017920, "Clicks": 14214, "Leads_Generated": 2015, "Conversions": 344, "Revenue_Generated": 42896.19, "Customer_Acquisition_Cost": 18.84, "Campaign_Duration_Days": 22, "Start_Month": "2025-11", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-060", "Campaign_Name": "Dec V2 Release - Display", "Campaign_Type": "Product Launch", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-12-15", "Campaign_End_Date": "2026-01-01", "Marketing_Budget": 14837.77, "Amount_Spent": 11618.03, "Impressions": 1215641, "Clicks": 12400, "Leads_Generated": 1154, "Conversions": 264, "Revenue_Generated": 35470.98, "Customer_Acquisition_Cost": 44.01, "Campaign_Duration_Days": 18, "Start_Month": "2025-12", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-061", "Campaign_Name": "Jan Reach Boost - Paid", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-01-19", "Campaign_End_Date": "2025-02-08", "Marketing_Budget": 19425.12, "Amount_Spent": 20537.99, "Impressions": 504181, "Clicks": 22462, "Leads_Generated": 4339, "Conversions": 963, "Revenue_Generated": 178668.3, "Customer_Acquisition_Cost": 21.33, "Campaign_Duration_Days": 21, "Start_Month": "2025-01", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-062", "Campaign_Name": "Feb Feature Premiere - Paid", "Campaign_Type": "Product Launch", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-02-10", "Campaign_End_Date": "2025-02-28", "Marketing_Budget": 8410.77, "Amount_Spent": 6986.49, "Impressions": 267777, "Clicks": 8904, "Leads_Generated": 1564, "Conversions": 562, "Revenue_Generated": 89369.1, "Customer_Acquisition_Cost": 12.43, "Campaign_Duration_Days": 19, "Start_Month": "2025-02", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-063", "Campaign_Name": "Mar Visibility Drive - Content", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-03-14", "Campaign_End_Date": "2025-04-02", "Marketing_Budget": 4214.98, "Amount_Spent": 3575.26, "Impressions": 182659, "Clicks": 6348, "Leads_Generated": 1847, "Conversions": 322, "Revenue_Generated": 54690.66, "Customer_Acquisition_Cost": 11.1, "Campaign_Duration_Days": 20, "Start_Month": "2025-03", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-064", "Campaign_Name": "Apr V2 Release - Influencer", "Campaign_Type": "Product Launch", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-04-14", "Campaign_End_Date": "2025-04-30", "Marketing_Budget": 12244.09, "Amount_Spent": 10710.74, "Impressions": 843783, "Clicks": 23332, "Leads_Generated": 4539, "Conversions": 1180, "Revenue_Generated": 165708.86, "Customer_Acquisition_Cost": 9.08, "Campaign_Duration_Days": 17, "Start_Month": "2025-04", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-065", "Campaign_Name": "May New Suite Launch - Influencer", "Campaign_Type": "Product Launch", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-05-06", "Campaign_End_Date": "2025-05-27", "Marketing_Budget": 16128.43, "Amount_Spent": 14118.27, "Impressions": 917019, "Clicks": 26253, "Leads_Generated": 3191, "Conversions": 970, "Revenue_Generated": 172233.58, "Customer_Acquisition_Cost": 14.55, "Campaign_Duration_Days": 22, "Start_Month": "2025-05", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-066", "Campaign_Name": "Jun Festive Mega - Email", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-06-08", "Campaign_End_Date": "2025-06-21", "Marketing_Budget": 4702.56, "Amount_Spent": 3920.28, "Impressions": 71733, "Clicks": 5889, "Leads_Generated": 1377, "Conversions": 169, "Revenue_Generated": 15695.17, "Customer_Acquisition_Cost": 23.2, "Campaign_Duration_Days": 14, "Start_Month": "2025-06", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-067", "Campaign_Name": "Jul Demo Request - Paid", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-07-08", "Campaign_End_Date": "2025-07-23", "Marketing_Budget": 15178.71, "Amount_Spent": 14532.94, "Impressions": 576558, "Clicks": 28465, "Leads_Generated": 5765, "Conversions": 2399, "Revenue_Generated": 480598.36, "Customer_Acquisition_Cost": 6.06, "Campaign_Duration_Days": 16, "Start_Month": "2025-07", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-068", "Campaign_Name": "Aug Webinar Funnel - Social", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-08-06", "Campaign_End_Date": "2025-09-03", "Marketing_Budget": 16730.08, "Amount_Spent": 17109.93, "Impressions": 1209761, "Clicks": 33209, "Leads_Generated": 4782, "Conversions": 1547, "Revenue_Generated": 212446.71, "Customer_Acquisition_Cost": 11.06, "Campaign_Duration_Days": 29, "Start_Month": "2025-08", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-069", "Campaign_Name": "Sep Summer Flash - Social", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-09-03", "Campaign_End_Date": "2025-10-01", "Marketing_Budget": 9323.42, "Amount_Spent": 9187.77, "Impressions": 941739, "Clicks": 19673, "Leads_Generated": 2211, "Conversions": 614, "Revenue_Generated": 90373.09, "Customer_Acquisition_Cost": 14.96, "Campaign_Duration_Days": 29, "Start_Month": "2025-09", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-070", "Campaign_Name": "Oct Free Trial - Influencer", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-10-17", "Campaign_End_Date": "2025-11-14", "Marketing_Budget": 14140.21, "Amount_Spent": 14901.19, "Impressions": 915872, "Clicks": 31024, "Leads_Generated": 3702, "Conversions": 1293, "Revenue_Generated": 216170.7, "Customer_Acquisition_Cost": 11.52, "Campaign_Duration_Days": 29, "Start_Month": "2025-10", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-071", "Campaign_Name": "Nov Visibility Drive - Influencer", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-11-09", "Campaign_End_Date": "2025-12-04", "Marketing_Budget": 7452.67, "Amount_Spent": 6590.82, "Impressions": 309425, "Clicks": 6246, "Leads_Generated": 1151, "Conversions": 232, "Revenue_Generated": 38195.29, "Customer_Acquisition_Cost": 28.41, "Campaign_Duration_Days": 26, "Start_Month": "2025-11", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-072", "Campaign_Name": "Dec Cart Recovery - Display", "Campaign_Type": "Retargeting", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-12-15", "Campaign_End_Date": "2026-01-08", "Marketing_Budget": 17137.53, "Amount_Spent": 13602.23, "Impressions": 1447515, "Clicks": 15887, "Leads_Generated": 2362, "Conversions": 339, "Revenue_Generated": 38459.86, "Customer_Acquisition_Cost": 40.12, "Campaign_Duration_Days": 25, "Start_Month": "2025-12", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-073", "Campaign_Name": "Jan Ebook Download - Email", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-01-11", "Campaign_End_Date": "2025-01-21", "Marketing_Budget": 5108.81, "Amount_Spent": 5266.05, "Impressions": 137230, "Clicks": 7480, "Leads_Generated": 2112, "Conversions": 629, "Revenue_Generated": 102695.3, "Customer_Acquisition_Cost": 8.37, "Campaign_Duration_Days": 11, "Start_Month": "2025-01", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-074", "Campaign_Name": "Feb Feature Premiere - Social", "Campaign_Type": "Product Launch", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-02-14", "Campaign_End_Date": "2025-03-07", "Marketing_Budget": 10954.1, "Amount_Spent": 9387.13, "Impressions": 1026275, "Clicks": 18667, "Leads_Generated": 2025, "Conversions": 751, "Revenue_Generated": 106950.76, "Customer_Acquisition_Cost": 12.5, "Campaign_Duration_Days": 22, "Start_Month": "2025-02", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-075", "Campaign_Name": "Mar Flagship Rollout - Social", "Campaign_Type": "Product Launch", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-03-11", "Campaign_End_Date": "2025-04-08", "Marketing_Budget": 9445.43, "Amount_Spent": 8446.33, "Impressions": 606793, "Clicks": 15032, "Leads_Generated": 3003, "Conversions": 767, "Revenue_Generated": 101717.26, "Customer_Acquisition_Cost": 11.01, "Campaign_Duration_Days": 29, "Start_Month": "2025-03", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-076", "Campaign_Name": "Apr Spring Sale - Content", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-04-10", "Campaign_End_Date": "2025-05-07", "Marketing_Budget": 7723.79, "Amount_Spent": 6315.15, "Impressions": 247140, "Clicks": 5769, "Leads_Generated": 1317, "Conversions": 234, "Revenue_Generated": 33585.74, "Customer_Acquisition_Cost": 26.99, "Campaign_Duration_Days": 28, "Start_Month": "2025-04", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-077", "Campaign_Name": "May New Suite Launch - Display", "Campaign_Type": "Product Launch", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-05-17", "Campaign_End_Date": "2025-06-02", "Marketing_Budget": 9334.39, "Amount_Spent": 9787.84, "Impressions": 1396112, "Clicks": 14417, "Leads_Generated": 1482, "Conversions": 518, "Revenue_Generated": 49355.72, "Customer_Acquisition_Cost": 18.9, "Campaign_Duration_Days": 17, "Start_Month": "2025-05", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-078", "Campaign_Name": "Jun Festive Mega - Email", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-06-17", "Campaign_End_Date": "2025-07-14", "Marketing_Budget": 6255.03, "Amount_Spent": 5869.82, "Impressions": 147268, "Clicks": 10476, "Leads_Generated": 2262, "Conversions": 820, "Revenue_Generated": 99055.5, "Customer_Acquisition_Cost": 7.16, "Campaign_Duration_Days": 28, "Start_Month": "2025-06", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-079", "Campaign_Name": "Jul Flagship Rollout - Email", "Campaign_Type": "Product Launch", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-07-07", "Campaign_End_Date": "2025-08-02", "Marketing_Budget": 3820.17, "Amount_Spent": 3580.33, "Impressions": 98472, "Clicks": 7519, "Leads_Generated": 1749, "Conversions": 686, "Revenue_Generated": 119759.23, "Customer_Acquisition_Cost": 5.22, "Campaign_Duration_Days": 27, "Start_Month": "2025-07", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-080", "Campaign_Name": "Aug V2 Release - Social", "Campaign_Type": "Product Launch", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-08-05", "Campaign_End_Date": "2025-08-30", "Marketing_Budget": 18538.31, "Amount_Spent": 18548.05, "Impressions": 1377359, "Clicks": 33824, "Leads_Generated": 3727, "Conversions": 1677, "Revenue_Generated": 270714.68, "Customer_Acquisition_Cost": 11.06, "Campaign_Duration_Days": 26, "Start_Month": "2025-08", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-081", "Campaign_Name": "Sep Summer Flash - Content", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-09-18", "Campaign_End_Date": "2025-10-06", "Marketing_Budget": 3804.66, "Amount_Spent": 3990.09, "Impressions": 129977, "Clicks": 2966, "Leads_Generated": 695, "Conversions": 125, "Revenue_Generated": 17960.63, "Customer_Acquisition_Cost": 31.92, "Campaign_Duration_Days": 19, "Start_Month": "2025-09", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-082", "Campaign_Name": "Oct Feature Premiere - Content", "Campaign_Type": "Product Launch", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-10-16", "Campaign_End_Date": "2025-10-31", "Marketing_Budget": 4916.46, "Amount_Spent": 3988.47, "Impressions": 157994, "Clicks": 3667, "Leads_Generated": 1092, "Conversions": 173, "Revenue_Generated": 22606.96, "Customer_Acquisition_Cost": 23.05, "Campaign_Duration_Days": 16, "Start_Month": "2025-10", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-083", "Campaign_Name": "Nov Visibility Drive - Influencer", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-11-05", "Campaign_End_Date": "2025-11-22", "Marketing_Budget": 6900.95, "Amount_Spent": 5599.29, "Impressions": 445203, "Clicks": 8025, "Leads_Generated": 1331, "Conversions": 89, "Revenue_Generated": 7230.0, "Customer_Acquisition_Cost": 62.91, "Campaign_Duration_Days": 18, "Start_Month": "2025-11", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-084", "Campaign_Name": "Dec Cart Recovery - Display", "Campaign_Type": "Retargeting", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-12-11", "Campaign_End_Date": "2026-01-04", "Marketing_Budget": 17717.3, "Amount_Spent": 15111.04, "Impressions": 1701115, "Clicks": 13507, "Leads_Generated": 1599, "Conversions": 505, "Revenue_Generated": 47892.4, "Customer_Acquisition_Cost": 29.92, "Campaign_Duration_Days": 25, "Start_Month": "2025-12", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-085", "Campaign_Name": "Jan Reach Boost - Paid", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-01-05", "Campaign_End_Date": "2025-02-01", "Marketing_Budget": 6777.11, "Amount_Spent": 6160.5, "Impressions": 214435, "Clicks": 7765, "Leads_Generated": 1205, "Conversions": 349, "Revenue_Generated": 70456.93, "Customer_Acquisition_Cost": 17.65, "Campaign_Duration_Days": 28, "Start_Month": "2025-01", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-086", "Campaign_Name": "Feb Win-Back Offer - Paid", "Campaign_Type": "Retargeting", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-02-18", "Campaign_End_Date": "2025-03-03", "Marketing_Budget": 6500.54, "Amount_Spent": 5271.78, "Impressions": 174826, "Clicks": 6777, "Leads_Generated": 1441, "Conversions": 612, "Revenue_Generated": 119305.44, "Customer_Acquisition_Cost": 8.61, "Campaign_Duration_Days": 14, "Start_Month": "2025-02", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-087", "Campaign_Name": "Mar Demo Request - Social", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-03-06", "Campaign_End_Date": "2025-04-01", "Marketing_Budget": 14286.79, "Amount_Spent": 11794.72, "Impressions": 1222486, "Clicks": 36116, "Leads_Generated": 4530, "Conversions": 2079, "Revenue_Generated": 252300.36, "Customer_Acquisition_Cost": 5.67, "Campaign_Duration_Days": 27, "Start_Month": "2025-03", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-088", "Campaign_Name": "Apr Brand Spotlight - Influencer", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-04-18", "Campaign_End_Date": "2025-05-16", "Marketing_Budget": 10019.2, "Amount_Spent": 10096.19, "Impressions": 582913, "Clicks": 19810, "Leads_Generated": 3488, "Conversions": 499, "Revenue_Generated": 65998.91, "Customer_Acquisition_Cost": 20.23, "Campaign_Duration_Days": 29, "Start_Month": "2025-04", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-089", "Campaign_Name": "May New Suite Launch - Display", "Campaign_Type": "Product Launch", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-05-16", "Campaign_End_Date": "2025-05-27", "Marketing_Budget": 4843.1, "Amount_Spent": 4247.47, "Impressions": 387932, "Clicks": 2841, "Leads_Generated": 392, "Conversions": 91, "Revenue_Generated": 11648.7, "Customer_Acquisition_Cost": 46.68, "Campaign_Duration_Days": 12, "Start_Month": "2025-05", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-090", "Campaign_Name": "Jun Market Expansion - Email", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-06-03", "Campaign_End_Date": "2025-06-29", "Marketing_Budget": 6359.9, "Amount_Spent": 5185.15, "Impressions": 102275, "Clicks": 7438, "Leads_Generated": 1493, "Conversions": 553, "Revenue_Generated": 96411.1, "Customer_Acquisition_Cost": 9.38, "Campaign_Duration_Days": 27, "Start_Month": "2025-06", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-091", "Campaign_Name": "Jul Re-engagement - Email", "Campaign_Type": "Retargeting", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-07-18", "Campaign_End_Date": "2025-07-28", "Marketing_Budget": 7880.44, "Amount_Spent": 7436.76, "Impressions": 145187, "Clicks": 11744, "Leads_Generated": 3355, "Conversions": 1309, "Revenue_Generated": 189469.06, "Customer_Acquisition_Cost": 5.68, "Campaign_Duration_Days": 11, "Start_Month": "2025-07", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-092", "Campaign_Name": "Aug Webinar Funnel - Paid", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-08-14", "Campaign_End_Date": "2025-08-24", "Marketing_Budget": 15513.08, "Amount_Spent": 13380.52, "Impressions": 454204, "Clicks": 25170, "Leads_Generated": 3826, "Conversions": 1933, "Revenue_Generated": 257336.53, "Customer_Acquisition_Cost": 6.92, "Campaign_Duration_Days": 11, "Start_Month": "2025-08", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-093", "Campaign_Name": "Sep Ebook Download - Content", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-09-16", "Campaign_End_Date": "2025-09-30", "Marketing_Budget": 8691.55, "Amount_Spent": 8126.52, "Impressions": 324282, "Clicks": 11529, "Leads_Generated": 3477, "Conversions": 690, "Revenue_Generated": 116931.46, "Customer_Acquisition_Cost": 11.78, "Campaign_Duration_Days": 15, "Start_Month": "2025-09", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-094", "Campaign_Name": "Oct Festive Mega - Influencer", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-10-03", "Campaign_End_Date": "2025-10-20", "Marketing_Budget": 14915.36, "Amount_Spent": 11686.06, "Impressions": 897970, "Clicks": 25506, "Leads_Generated": 3950, "Conversions": 710, "Revenue_Generated": 124299.05, "Customer_Acquisition_Cost": 16.46, "Campaign_Duration_Days": 18, "Start_Month": "2025-10", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-095", "Campaign_Name": "Nov Demo Request - Display", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-11-04", "Campaign_End_Date": "2025-11-26", "Marketing_Budget": 7772.25, "Amount_Spent": 8154.91, "Impressions": 835804, "Clicks": 6349, "Leads_Generated": 944, "Conversions": 230, "Revenue_Generated": 21571.6, "Customer_Acquisition_Cost": 35.46, "Campaign_Duration_Days": 23, "Start_Month": "2025-11", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-096", "Campaign_Name": "Dec Spring Sale - Display", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-12-17", "Campaign_End_Date": "2026-01-09", "Marketing_Budget": 18251.51, "Amount_Spent": 16173.3, "Impressions": 2040931, "Clicks": 24356, "Leads_Generated": 3373, "Conversions": 820, "Revenue_Generated": 95977.47, "Customer_Acquisition_Cost": 19.72, "Campaign_Duration_Days": 24, "Start_Month": "2025-12", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-097", "Campaign_Name": "Jan Ebook Download - Email", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-01-15", "Campaign_End_Date": "2025-02-11", "Marketing_Budget": 8126.22, "Amount_Spent": 8154.4, "Impressions": 156551, "Clicks": 8325, "Leads_Generated": 2241, "Conversions": 552, "Revenue_Generated": 95682.56, "Customer_Acquisition_Cost": 14.77, "Campaign_Duration_Days": 28, "Start_Month": "2025-01", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-098", "Campaign_Name": "Feb Market Expansion - Social", "Campaign_Type": "Brand Awareness", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-02-16", "Campaign_End_Date": "2025-03-11", "Marketing_Budget": 18313.57, "Amount_Spent": 16308.17, "Impressions": 1320254, "Clicks": 33467, "Leads_Generated": 5070, "Conversions": 1132, "Revenue_Generated": 150716.72, "Customer_Acquisition_Cost": 14.41, "Campaign_Duration_Days": 24, "Start_Month": "2025-02", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-099", "Campaign_Name": "Mar Year-End Clearance - Content", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-03-10", "Campaign_End_Date": "2025-03-28", "Marketing_Budget": 5172.31, "Amount_Spent": 4580.69, "Impressions": 182553, "Clicks": 4495, "Leads_Generated": 1001, "Conversions": 287, "Revenue_Generated": 38416.56, "Customer_Acquisition_Cost": 15.96, "Campaign_Duration_Days": 19, "Start_Month": "2025-03", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-100", "Campaign_Name": "Apr V2 Release - Content", "Campaign_Type": "Product Launch", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-04-14", "Campaign_End_Date": "2025-04-28", "Marketing_Budget": 4340.86, "Amount_Spent": 4301.71, "Impressions": 223800, "Clicks": 6168, "Leads_Generated": 1408, "Conversions": 287, "Revenue_Generated": 42869.49, "Customer_Acquisition_Cost": 14.99, "Campaign_Duration_Days": 15, "Start_Month": "2025-04", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-101", "Campaign_Name": "May Summer Flash - Influencer", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-05-09", "Campaign_End_Date": "2025-05-23", "Marketing_Budget": 6064.66, "Amount_Spent": 5548.06, "Impressions": 462560, "Clicks": 14363, "Leads_Generated": 2363, "Conversions": 407, "Revenue_Generated": 47911.74, "Customer_Acquisition_Cost": 13.63, "Campaign_Duration_Days": 15, "Start_Month": "2025-05", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-102", "Campaign_Name": "Jun Free Trial - Display", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-06-06", "Campaign_End_Date": "2025-06-30", "Marketing_Budget": 14582.17, "Amount_Spent": 15055.5, "Impressions": 2392617, "Clicks": 33159, "Leads_Generated": 5181, "Conversions": 225, "Revenue_Generated": 13009.9, "Customer_Acquisition_Cost": 66.91, "Campaign_Duration_Days": 25, "Start_Month": "2025-06", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-103", "Campaign_Name": "Jul Year-End Clearance - Paid", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-07-05", "Campaign_End_Date": "2025-07-25", "Marketing_Budget": 6645.45, "Amount_Spent": 6757.25, "Impressions": 223676, "Clicks": 10554, "Leads_Generated": 1775, "Conversions": 648, "Revenue_Generated": 81668.22, "Customer_Acquisition_Cost": 10.43, "Campaign_Duration_Days": 21, "Start_Month": "2025-07", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-104", "Campaign_Name": "Aug Spring Sale - Paid", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-08-08", "Campaign_End_Date": "2025-08-29", "Marketing_Budget": 17762.07, "Amount_Spent": 15326.7, "Impressions": 439609, "Clicks": 19051, "Leads_Generated": 4450, "Conversions": 1615, "Revenue_Generated": 211050.38, "Customer_Acquisition_Cost": 9.49, "Campaign_Duration_Days": 22, "Start_Month": "2025-08", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-105", "Campaign_Name": "Sep New Suite Launch - Content", "Campaign_Type": "Product Launch", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-09-08", "Campaign_End_Date": "2025-09-20", "Marketing_Budget": 11117.04, "Amount_Spent": 8983.8, "Impressions": 328928, "Clicks": 12805, "Leads_Generated": 2883, "Conversions": 698, "Revenue_Generated": 99980.15, "Customer_Acquisition_Cost": 12.87, "Campaign_Duration_Days": 13, "Start_Month": "2025-09", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-106", "Campaign_Name": "Oct Win-Back Offer - Content", "Campaign_Type": "Retargeting", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-10-17", "Campaign_End_Date": "2025-11-09", "Marketing_Budget": 13420.43, "Amount_Spent": 13754.34, "Impressions": 529309, "Clicks": 17264, "Leads_Generated": 4053, "Conversions": 989, "Revenue_Generated": 117400.82, "Customer_Acquisition_Cost": 13.91, "Campaign_Duration_Days": 24, "Start_Month": "2025-10", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-107", "Campaign_Name": "Nov Re-engagement - Influencer", "Campaign_Type": "Retargeting", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-11-02", "Campaign_End_Date": "2025-11-28", "Marketing_Budget": 19021.23, "Amount_Spent": 17593.6, "Impressions": 1136974, "Clicks": 32512, "Leads_Generated": 5495, "Conversions": 1459, "Revenue_Generated": 155905.73, "Customer_Acquisition_Cost": 12.06, "Campaign_Duration_Days": 27, "Start_Month": "2025-11", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-108", "Campaign_Name": "Dec Spring Sale - Display", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-12-04", "Campaign_End_Date": "2026-01-01", "Marketing_Budget": 12554.19, "Amount_Spent": 13142.95, "Impressions": 1333357, "Clicks": 13914, "Leads_Generated": 1344, "Conversions": 321, "Revenue_Generated": 26307.09, "Customer_Acquisition_Cost": 40.94, "Campaign_Duration_Days": 29, "Start_Month": "2025-12", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-109", "Campaign_Name": "Jan New Suite Launch - Email", "Campaign_Type": "Product Launch", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-01-03", "Campaign_End_Date": "2025-01-30", "Marketing_Budget": 4589.96, "Amount_Spent": 4361.73, "Impressions": 102850, "Clicks": 6276, "Leads_Generated": 1530, "Conversions": 473, "Revenue_Generated": 82343.77, "Customer_Acquisition_Cost": 9.22, "Campaign_Duration_Days": 28, "Start_Month": "2025-01", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-110", "Campaign_Name": "Feb Feature Premiere - Paid", "Campaign_Type": "Product Launch", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-02-16", "Campaign_End_Date": "2025-03-12", "Marketing_Budget": 13500.15, "Amount_Spent": 11108.0, "Impressions": 428458, "Clicks": 17806, "Leads_Generated": 2769, "Conversions": 1165, "Revenue_Generated": 220704.24, "Customer_Acquisition_Cost": 9.53, "Campaign_Duration_Days": 25, "Start_Month": "2025-02", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-111", "Campaign_Name": "Mar Year-End Clearance - Content", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-03-02", "Campaign_End_Date": "2025-03-26", "Marketing_Budget": 10245.9, "Amount_Spent": 8599.87, "Impressions": 456607, "Clicks": 14045, "Leads_Generated": 4065, "Conversions": 563, "Revenue_Generated": 106652.65, "Customer_Acquisition_Cost": 15.28, "Campaign_Duration_Days": 25, "Start_Month": "2025-03", "Start_Quarter": "Q1"}, {"Campaign_ID": "CMP-2025-112", "Campaign_Name": "Apr Webinar Funnel - Content", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Content Marketing", "Campaign_Start_Date": "2025-04-17", "Campaign_End_Date": "2025-04-28", "Marketing_Budget": 7395.23, "Amount_Spent": 6035.46, "Impressions": 204048, "Clicks": 7069, "Leads_Generated": 1803, "Conversions": 511, "Revenue_Generated": 67517.56, "Customer_Acquisition_Cost": 11.81, "Campaign_Duration_Days": 12, "Start_Month": "2025-04", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-113", "Campaign_Name": "May Ebook Download - Influencer", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-05-14", "Campaign_End_Date": "2025-06-01", "Marketing_Budget": 13749.39, "Amount_Spent": 13033.25, "Impressions": 832973, "Clicks": 30821, "Leads_Generated": 4552, "Conversions": 934, "Revenue_Generated": 145730.59, "Customer_Acquisition_Cost": 13.95, "Campaign_Duration_Days": 19, "Start_Month": "2025-05", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-114", "Campaign_Name": "Jun Festive Mega - Email", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-06-12", "Campaign_End_Date": "2025-06-22", "Marketing_Budget": 5422.61, "Amount_Spent": 5584.73, "Impressions": 150762, "Clicks": 12765, "Leads_Generated": 3112, "Conversions": 453, "Revenue_Generated": 35097.98, "Customer_Acquisition_Cost": 12.33, "Campaign_Duration_Days": 11, "Start_Month": "2025-06", "Start_Quarter": "Q2"}, {"Campaign_ID": "CMP-2025-115", "Campaign_Name": "Jul Flagship Rollout - Email", "Campaign_Type": "Product Launch", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-07-14", "Campaign_End_Date": "2025-07-30", "Marketing_Budget": 6424.28, "Amount_Spent": 5736.11, "Impressions": 141922, "Clicks": 10473, "Leads_Generated": 2525, "Conversions": 1203, "Revenue_Generated": 154638.53, "Customer_Acquisition_Cost": 4.77, "Campaign_Duration_Days": 17, "Start_Month": "2025-07", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-116", "Campaign_Name": "Aug Spring Sale - Paid", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Paid Search", "Campaign_Start_Date": "2025-08-08", "Campaign_End_Date": "2025-08-24", "Marketing_Budget": 12530.51, "Amount_Spent": 11317.73, "Impressions": 274619, "Clicks": 9493, "Leads_Generated": 2121, "Conversions": 755, "Revenue_Generated": 133099.68, "Customer_Acquisition_Cost": 14.99, "Campaign_Duration_Days": 17, "Start_Month": "2025-08", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-117", "Campaign_Name": "Sep Ebook Download - Social", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Social Media", "Campaign_Start_Date": "2025-09-17", "Campaign_End_Date": "2025-10-03", "Marketing_Budget": 7967.15, "Amount_Spent": 7950.28, "Impressions": 858881, "Clicks": 16485, "Leads_Generated": 2749, "Conversions": 559, "Revenue_Generated": 59819.82, "Customer_Acquisition_Cost": 14.22, "Campaign_Duration_Days": 17, "Start_Month": "2025-09", "Start_Quarter": "Q3"}, {"Campaign_ID": "CMP-2025-118", "Campaign_Name": "Oct Festive Mega - Influencer", "Campaign_Type": "Seasonal Promotion", "Marketing_Channel": "Influencer Marketing", "Campaign_Start_Date": "2025-10-06", "Campaign_End_Date": "2025-10-21", "Marketing_Budget": 17417.76, "Amount_Spent": 18025.49, "Impressions": 957170, "Clicks": 27606, "Leads_Generated": 5167, "Conversions": 1479, "Revenue_Generated": 221710.15, "Customer_Acquisition_Cost": 12.19, "Campaign_Duration_Days": 16, "Start_Month": "2025-10", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-119", "Campaign_Name": "Nov Flagship Rollout - Display", "Campaign_Type": "Product Launch", "Marketing_Channel": "Display Ads", "Campaign_Start_Date": "2025-11-06", "Campaign_End_Date": "2025-11-27", "Marketing_Budget": 10232.06, "Amount_Spent": 10777.59, "Impressions": 1271511, "Clicks": 14601, "Leads_Generated": 1195, "Conversions": 380, "Revenue_Generated": 52015.16, "Customer_Acquisition_Cost": 28.36, "Campaign_Duration_Days": 22, "Start_Month": "2025-11", "Start_Quarter": "Q4"}, {"Campaign_ID": "CMP-2025-120", "Campaign_Name": "Dec Webinar Funnel - Email", "Campaign_Type": "Lead Generation", "Marketing_Channel": "Email Marketing", "Campaign_Start_Date": "2025-12-07", "Campaign_End_Date": "2025-12-25", "Marketing_Budget": 10729.49, "Amount_Spent": 10934.59, "Impressions": 239102, "Clicks": 15968, "Leads_Generated": 3813, "Conversions": 1593, "Revenue_Generated": 193914.14, "Customer_Acquisition_Cost": 6.86, "Campaign_Duration_Days": 19, "Start_Month": "2025-12", "Start_Quarter": "Q4"}];
+    const charts = {};
+
+    const fmtMoney = (v) => "$" + Number(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmtCompactMoney = (v) => {
+      if (Math.abs(v) >= 1e6) return "$" + (v / 1e6).toFixed(2) + "M";
+      if (Math.abs(v) >= 1e3) return "$" + (v / 1e3).toFixed(1) + "K";
+      return fmtMoney(v);
+    };
+    const fmtInt = (v) => Math.round(v).toLocaleString("en-US");
+    const fmtPct = (v) => Number(v).toFixed(2) + "%";
+
+    function upsertChart(id, cfg) {
+      if (charts[id]) charts[id].destroy();
+      const ctx = document.getElementById(id).getContext("2d");
+      charts[id] = new Chart(ctx, cfg);
+    }
+
+    // Populate slicers
+    const dates = RAW_DATA.map(d => d.Campaign_Start_Date).sort();
+    document.getElementById("fStart").value = dates[0];
+    document.getElementById("fEnd").value = dates[dates.length - 1];
+
+    const fillSelect = (id, values) => {
+      const sel = document.getElementById(id);
+      [...new Set(values)].sort().forEach(v => {
+        const opt = document.createElement("option");
+        opt.value = v; opt.textContent = v;
+        sel.appendChild(opt);
+      });
+    };
+    fillSelect("fChannel", RAW_DATA.map(d => d.Marketing_Channel));
+    fillSelect("fType", RAW_DATA.map(d => d.Campaign_Type));
+    fillSelect("fCampaign", RAW_DATA.map(d => d.Campaign_Name));
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById(btn.dataset.page).classList.add("active");
+      });
+    });
+
+    function getFiltered() {
+      const s = document.getElementById("fStart").value;
+      const e = document.getElementById("fEnd").value;
+      const ch = document.getElementById("fChannel").value;
+      const tp = document.getElementById("fType").value;
+      const cm = document.getElementById("fCampaign").value;
+      return RAW_DATA.filter(d =>
+        (!s || d.Campaign_Start_Date >= s) &&
+        (!e || d.Campaign_Start_Date <= e) &&
+        (ch === "ALL" || d.Marketing_Channel === ch) &&
+        (tp === "ALL" || d.Campaign_Type === tp) &&
+        (cm === "ALL" || d.Campaign_Name === cm)
+      );
+    }
+
+    function renderAll() {
+      const data = getFiltered();
+      const sum = (k) => data.reduce((a, b) => a + Number(b[k] || 0), 0);
+      const spend = sum("Amount_Spent");
+      const budget = sum("Marketing_Budget");
+      const rev = sum("Revenue_Generated");
+      const profit = rev - spend;
+      const impr = sum("Impressions");
+      const clicks = sum("Clicks");
+      const leads = sum("Leads_Generated");
+      const conv = sum("Conversions");
+      const ctr = impr ? (clicks / impr) * 100 : 0;
+      const cvr = clicks ? (conv / clicks) * 100 : 0;
+      const cpc = clicks ? spend / clicks : 0;
+      const cac = conv ? spend / conv : 0;
+      const romi = spend ? ((rev - spend) / spend) * 100 : 0;
+      const util = budget ? (spend / budget) * 100 : 0;
+
+      // Page 1 KPIs
+      document.getElementById("p1-spend").textContent = fmtCompactMoney(spend);
+      document.getElementById("p1-budget-sub").textContent = `Budget: ${fmtCompactMoney(budget)} (${fmtPct(util)} used)`;
+      document.getElementById("p1-rev").textContent = fmtCompactMoney(rev);
+      document.getElementById("p1-profit-sub").textContent = `Net Profit: ${fmtCompactMoney(profit)}`;
+      document.getElementById("p1-conv").textContent = fmtInt(conv);
+      document.getElementById("p1-cac-sub").textContent = `CAC: ${fmtMoney(cac)}`;
+      document.getElementById("p1-romi").textContent = fmtPct(romi);
+      document.getElementById("p1-camp-sub").textContent = `${data.length} Campaigns`;
+
+      // Monthly grouping
+      const byMonth = {};
+      data.forEach(d => {
+        if (!byMonth[d.Start_Month]) byMonth[d.Start_Month] = { spend: 0, rev: 0, conv: 0 };
+        byMonth[d.Start_Month].spend += d.Amount_Spent;
+        byMonth[d.Start_Month].rev += d.Revenue_Generated;
+        byMonth[d.Start_Month].conv += d.Conversions;
+      });
+      const months = Object.keys(byMonth).sort();
+      const mSpend = months.map(m => byMonth[m].spend);
+      const mRev = months.map(m => byMonth[m].rev);
+      const mRomi = months.map(m => byMonth[m].spend ? ((byMonth[m].rev - byMonth[m].spend) / byMonth[m].spend) * 100 : 0);
+      const mCac = months.map(m => byMonth[m].conv ? byMonth[m].spend / byMonth[m].conv : 0);
+
+      upsertChart("c-monthly", {
+        type: "bar",
+        data: {
+          labels: months,
+          datasets: [
+            { label: "Revenue ($)", data: mRev, backgroundColor: "#1E3A5F", yAxisID: "y" },
+            { label: "Spend ($)", data: mSpend, backgroundColor: "#0D9488", yAxisID: "y" },
+            { label: "ROMI (%)", data: mRomi, type: "line", borderColor: "#F59E0B", backgroundColor: "#F59E0B", tension: 0.3, yAxisID: "y1" }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            y: { position: "left", ticks: { callback: v => fmtCompactMoney(v) } },
+            y1: { position: "right", grid: { drawOnChartArea: false }, ticks: { callback: v => v + "%" } }
+          }
+        }
+      });
+
+      // Channel grouping
+      const byCh = {};
+      data.forEach(d => {
+        if (!byCh[d.Marketing_Channel]) byCh[d.Marketing_Channel] = { count: 0, spend: 0, rev: 0, impr: 0, clicks: 0, leads: 0, conv: 0 };
+        const c = byCh[d.Marketing_Channel];
+        c.count++; c.spend += d.Amount_Spent; c.rev += d.Revenue_Generated;
+        c.impr += d.Impressions; c.clicks += d.Clicks; c.leads += d.Leads_Generated; c.conv += d.Conversions;
+      });
+      const channels = Object.keys(byCh).sort((a, b) => byCh[b].rev - byCh[a].rev);
+
+      upsertChart("c-ch-rev", {
+        type: "bar",
+        data: {
+          labels: channels,
+          datasets: [
+            { label: "Revenue ($)", data: channels.map(c => byCh[c].rev), backgroundColor: "#1E3A5F" },
+            { label: "Spend ($)", data: channels.map(c => byCh[c].spend), backgroundColor: "#0D9488" }
+          ]
+        },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false, scales: { x: { ticks: { callback: v => fmtCompactMoney(v) } } } }
+      });
+
+      // Overview table
+      const withRomi = data.map(d => ({
+        ...d,
+        romi: d.Amount_Spent ? ((d.Revenue_Generated - d.Amount_Spent) / d.Amount_Spent) * 100 : 0
+      }));
+      document.getElementById("t-overview").innerHTML = `
+        <thead><tr><th>ID</th><th>Campaign Name</th><th>Channel</th><th>Type</th><th class="num">Spend</th><th class="num">Revenue</th><th class="num">Conversions</th><th class="num">ROMI</th></tr></thead>
+        <tbody>${withRomi.slice(0, 40).map(d => `
+          <tr>
+            <td>${d.Campaign_ID}</td><td>${d.Campaign_Name}</td><td>${d.Marketing_Channel}</td><td>${d.Campaign_Type}</td>
+            <td class="num">${fmtMoney(d.Amount_Spent)}</td><td class="num">${fmtMoney(d.Revenue_Generated)}</td>
+            <td class="num">${fmtInt(d.Conversions)}</td>
+            <td class="num"><span class="badge ${d.romi >= 0 ? "pos" : "neg"}">${fmtPct(d.romi)}</span></td>
+          </tr>`).join("")}</tbody>`;
+
+      // Page 2
+      document.getElementById("p2-count").textContent = fmtInt(data.length);
+      document.getElementById("p2-spend").textContent = fmtCompactMoney(spend);
+      document.getElementById("p2-rev").textContent = fmtCompactMoney(rev);
+      document.getElementById("p2-profit").textContent = fmtCompactMoney(profit);
+
+      const top10 = [...withRomi].sort((a, b) => b.romi - a.romi).slice(0, 10);
+      const bot10 = [...withRomi].sort((a, b) => a.romi - b.romi).slice(0, 10);
+      upsertChart("c-top10", {
+        type: "bar",
+        data: { labels: top10.map(d => d.Campaign_Name), datasets: [{ label: "ROMI %", data: top10.map(d => d.romi), backgroundColor: "#10B981" }] },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false }
+      });
+      upsertChart("c-bot10", {
+        type: "bar",
+        data: {
+          labels: bot10.map(d => d.Campaign_Name),
+          datasets: [{ label: "ROMI %", data: bot10.map(d => d.romi), backgroundColor: bot10.map(d => d.romi < 0 ? "#EF4444" : "#F59E0B") }]
+        },
+        options: { indexAxis: "y", responsive: true, maintainAspectRatio: false }
+      });
+      const topRev15 = [...withRomi].sort((a, b) => b.Revenue_Generated - a.Revenue_Generated).slice(0, 15);
+      upsertChart("c-camp-comp", {
+        type: "bar",
+        data: {
+          labels: topRev15.map(d => d.Campaign_Name),
+          datasets: [
+            { label: "Revenue ($)", data: topRev15.map(d => d.Revenue_Generated), backgroundColor: "#1E3A5F" },
+            { label: "Spend ($)", data: topRev15.map(d => d.Amount_Spent), backgroundColor: "#3B82F6" }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { ticks: { callback: v => fmtCompactMoney(v) } } } }
+      });
+
+      // Page 3
+      document.getElementById("p3-impr").textContent = fmtInt(impr);
+      document.getElementById("p3-clicks").textContent = fmtInt(clicks);
+      document.getElementById("p3-ctr").textContent = fmtPct(ctr);
+      document.getElementById("p3-cvr").textContent = fmtPct(cvr);
+
+      upsertChart("c-ch-clicks", {
+        type: "bar",
+        data: {
+          labels: channels,
+          datasets: [
+            { label: "Clicks", data: channels.map(c => byCh[c].clicks), backgroundColor: "#3B82F6" },
+            { label: "Conversions", data: channels.map(c => byCh[c].conv), backgroundColor: "#0D9488" }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      upsertChart("c-ch-rates", {
+        type: "bar",
+        data: {
+          labels: channels,
+          datasets: [
+            { label: "CTR %", data: channels.map(c => byCh[c].impr ? (byCh[c].clicks / byCh[c].impr) * 100 : 0), backgroundColor: "#1E3A5F" },
+            { label: "Conversion Rate %", data: channels.map(c => byCh[c].clicks ? (byCh[c].conv / byCh[c].clicks) * 100 : 0), backgroundColor: "#F59E0B" }
+          ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      document.getElementById("t-channel").innerHTML = `
+        <thead><tr><th>Channel</th><th class="num">Campaigns</th><th class="num">Spend</th><th class="num">Revenue</th><th class="num">CTR</th><th class="num">Conv Rate</th><th class="num">CPC</th><th class="num">CAC</th><th class="num">ROMI</th></tr></thead>
+        <tbody>${channels.map(ch => {
+          const c = byCh[ch];
+          const chRomi = c.spend ? ((c.rev - c.spend) / c.spend) * 100 : 0;
+          return `<tr>
+            <td><strong>${ch}</strong></td><td class="num">${c.count}</td>
+            <td class="num">${fmtMoney(c.spend)}</td><td class="num">${fmtMoney(c.rev)}</td>
+            <td class="num">${fmtPct(c.impr ? (c.clicks / c.impr) * 100 : 0)}</td>
+            <td class="num">${fmtPct(c.clicks ? (c.conv / c.clicks) * 100 : 0)}</td>
+            <td class="num">${fmtMoney(c.clicks ? c.spend / c.clicks : 0)}</td>
+            <td class="num">${fmtMoney(c.conv ? c.spend / c.conv : 0)}</td>
+            <td class="num"><span class="badge pos">${fmtPct(chRomi)}</span></td>
+          </tr>`;
+        }).join("")}</tbody>`;
+
+      // Page 4
+      document.getElementById("p4-cac").textContent = fmtMoney(cac);
+      document.getElementById("p4-leads").textContent = fmtInt(leads);
+      document.getElementById("p4-conv").textContent = fmtInt(conv);
+      document.getElementById("p4-cpc").textContent = fmtMoney(cpc);
+
+      const funnelSteps = [
+        { label: "Impressions", val: impr, pct: 100 },
+        { label: "Clicks", val: clicks, pct: impr ? Math.max(8, (clicks / impr) * 100 * 12) : 0 },
+        { label: "Leads", val: leads, pct: impr ? Math.max(6, (leads / impr) * 100 * 28) : 0 },
+        { label: "Conversions", val: conv, pct: impr ? Math.max(5, (conv / impr) * 100 * 65) : 0 }
+      ];
+      document.getElementById("funnel-box").innerHTML = funnelSteps.map(s => `
+        <div class="funnel-row">
+          <div class="funnel-label">${s.label}</div>
+          <div class="funnel-bar-bg"><div class="funnel-bar-fill" style="width:${Math.min(100, s.pct).toFixed(1)}%">${fmtInt(s.val)}</div></div>
+        </div>`).join("");
+
+      upsertChart("c-cac-trend", {
+        type: "line",
+        data: { labels: months, datasets: [{ label: "CAC ($)", data: mCac, borderColor: "#F59E0B", backgroundColor: "rgba(245,158,11,0.15)", fill: true, tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      upsertChart("c-ch-cac", {
+        type: "bar",
+        data: { labels: channels, datasets: [{ label: "CAC ($)", data: channels.map(c => byCh[c].conv ? byCh[c].spend / byCh[c].conv : 0), backgroundColor: "#6366F1" }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // Page 5
+      const profCount = withRomi.filter(d => d.romi >= 0).length;
+      const lossCount = withRomi.filter(d => d.romi < 0).length;
+      const highProf = withRomi.filter(d => d.romi >= 100).length;
+      const midProf = withRomi.filter(d => d.romi >= 0 && d.romi < 100).length;
+
+      document.getElementById("p5-romi").textContent = fmtPct(romi);
+      document.getElementById("p5-util").textContent = fmtPct(util);
+      document.getElementById("p5-prof").textContent = fmtInt(profCount);
+      document.getElementById("p5-loss").textContent = fmtInt(lossCount);
+
+      const palette = ["#1E3A5F", "#0D9488", "#3B82F6", "#F59E0B", "#6366F1", "#EF4444"];
+      upsertChart("c-scatter", {
+        type: "scatter",
+        data: {
+          datasets: channels.map((ch, i) => ({
+            label: ch,
+            backgroundColor: palette[i % palette.length],
+            data: withRomi.filter(d => d.Marketing_Channel === ch).map(d => ({ x: d.Amount_Spent, y: d.Revenue_Generated }))
+          }))
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: {
+            x: { title: { display: true, text: "Spend ($)" }, ticks: { callback: v => fmtCompactMoney(v) } },
+            y: { title: { display: true, text: "Revenue ($)" }, ticks: { callback: v => fmtCompactMoney(v) } }
+          }
+        }
+      });
+      upsertChart("c-donut", {
+        type: "doughnut",
+        data: {
+          labels: ["High Profit (ROMI >= 100%)", "Profitable (0% - 99%)", "Loss-Making (ROMI < 0%)"],
+          datasets: [{ data: [highProf, midProf, lossCount], backgroundColor: ["#10B981", "#F59E0B", "#EF4444"] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+      upsertChart("c-romi-trend", {
+        type: "line",
+        data: { labels: months, datasets: [{ label: "ROMI (%)", data: mRomi, borderColor: "#0D9488", backgroundColor: "rgba(13,148,136,0.15)", fill: true, tension: 0.3 }] },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+    }
+
+    ["fStart", "fEnd", "fChannel", "fType", "fCampaign"].forEach(id => {
+      document.getElementById(id).addEventListener("change", renderAll);
+    });
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("fStart").value = dates[0];
+      document.getElementById("fEnd").value = dates[dates.length - 1];
+      document.getElementById("fChannel").value = "ALL";
+      document.getElementById("fType").value = "ALL";
+      document.getElementById("fCampaign").value = "ALL";
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

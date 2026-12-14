@@ -1,0 +1,112 @@
+// ============================================================================
+// dax_measures.dax
+// Module 4 & 5: DAX Measures & Calculated Columns for Power BI
+// Create a dedicated Measure Table named "_Measures" (Home -> Enter Data)
+// and paste each measure below.
+// ============================================================================
+
+// --- 1. CORE VOLUME & FINANCIAL MEASURES ---
+
+Total Marketing Spend =
+SUM( marketing_campaigns[Amount_Spent] )
+
+Total Marketing Budget =
+SUM( marketing_campaigns[Marketing_Budget] )
+
+Total Revenue =
+SUM( marketing_campaigns[Revenue_Generated] )
+
+Net Profit =
+[Total Revenue] - [Total Marketing Spend]
+
+Total Impressions =
+SUM( marketing_campaigns[Impressions] )
+
+Total Clicks =
+SUM( marketing_campaigns[Clicks] )
+
+Total Leads =
+SUM( marketing_campaigns[Leads_Generated] )
+
+Total Conversions =
+SUM( marketing_campaigns[Conversions] )
+
+Total Campaigns =
+DISTINCTCOUNT( marketing_campaigns[Campaign_ID] )
+
+
+// --- 2. EFFICIENCY & PERFORMANCE KPIs (RATIO MEASURES) ---
+
+Click-Through Rate (CTR) =
+DIVIDE( [Total Clicks], [Total Impressions], 0 )
+// Format as Percentage (0.00%)
+
+Conversion Rate =
+DIVIDE( [Total Conversions], [Total Clicks], 0 )
+// Format as Percentage (0.00%)
+
+Lead-to-Conversion Rate =
+DIVIDE( [Total Conversions], [Total Leads], 0 )
+// Format as Percentage (0.00%)
+
+Cost Per Click (CPC) =
+DIVIDE( [Total Marketing Spend], [Total Clicks], 0 )
+// Format as Currency ($#,##0.00)
+
+Cost Per Lead (CPL) =
+DIVIDE( [Total Marketing Spend], [Total Leads], 0 )
+// Format as Currency ($#,##0.00)
+
+Customer Acquisition Cost (CAC) =
+DIVIDE( [Total Marketing Spend], [Total Conversions], 0 )
+// Format as Currency ($#,##0.00)
+
+Return on Marketing Investment (ROMI) =
+DIVIDE( [Total Revenue] - [Total Marketing Spend], [Total Marketing Spend], 0 )
+// Format as Percentage (0.00%)
+
+Budget Utilization % =
+DIVIDE( [Total Marketing Spend], [Total Marketing Budget], 0 )
+// Format as Percentage (0.00%)
+
+
+// --- 3. CAMPAIGN CLASSIFICATION & CONDITIONAL FORMATTING ---
+
+Profitable Campaigns =
+CALCULATE(
+    [Total Campaigns],
+    FILTER(
+        VALUES( marketing_campaigns[Campaign_ID] ),
+        [Return on Marketing Investment (ROMI)] >= 0
+    )
+)
+
+Underperforming Campaigns =
+CALCULATE(
+    [Total Campaigns],
+    FILTER(
+        VALUES( marketing_campaigns[Campaign_ID] ),
+        [Return on Marketing Investment (ROMI)] < 0
+    )
+)
+
+ROMI Status Color =
+IF( [Return on Marketing Investment (ROMI)] >= 0, "#10B981", "#EF4444" )
+
+
+// --- 4. CALCULATED COLUMNS (Add to 'marketing_campaigns' table) ---
+
+Campaign_ROMI_Pct =
+DIVIDE(
+    marketing_campaigns[Revenue_Generated] - marketing_campaigns[Amount_Spent],
+    marketing_campaigns[Amount_Spent],
+    0
+)
+
+Campaign_Profitability_Tier =
+SWITCH(
+    TRUE(),
+    marketing_campaigns[Campaign_ROMI_Pct] >= 1, "High Profit (>= 100%)",
+    marketing_campaigns[Campaign_ROMI_Pct] >= 0, "Profitable (0% - 99%)",
+    "Loss-Making (< 0%)"
+)
